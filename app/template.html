@@ -108,7 +108,9 @@ details summary{cursor:pointer;color:var(--link);font-weight:600;font-size:14px;
 .nocontact{color:var(--muted);font-size:13px;font-style:italic}
 .central{font-size:13.5px;margin-top:8px}
 .more{display:block;margin:18px auto 0;font:600 15px var(--f-body);color:var(--accent);background:var(--surface);border:1px solid var(--accent);border-radius:4px;padding:10px 20px;cursor:pointer}
-.empty{padding:30px 4px;color:var(--muted)}
+.empty{padding:26px 18px;color:var(--muted);background:var(--surface);border:1px dashed var(--line);border-radius:6px;display:grid;gap:10px}
+.empty p{margin:0;max-width:72ch}.empty b{color:var(--fg)}
+.relax{background:var(--warn-soft);border-left:4px solid var(--warn);border-radius:4px;padding:11px 14px;font-size:14px;color:var(--fg)}
 .report{margin-top:48px;display:grid;gap:16px;scroll-margin-top:16px}
 .guess{font-size:13px;color:var(--muted);font-style:italic}
 .rep-intro{display:grid;gap:6px;border-top:3px solid var(--lime);padding-top:14px}
@@ -165,7 +167,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)
       <div class="field"><label for="c-pa">Pathologie <span class="opt">(optionnel)</span></label><select id="c-pa"></select><p class="hint" id="c-pa-hint" hidden></p></div>
     </div>
     <div class="row">
-      <div class="field"><label for="c-q">Mot-clé <span class="opt">(optionnel)</span></label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="c-q" type="search" placeholder="Ex : avacopan, rituximab, hémodiafiltration"></div></div>
+      <div class="field"><label for="c-q">Mot-clé <span class="opt">(optionnel)</span></label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="c-q" type="search" placeholder="Ex : greffe rénale, avacopan, amylose, Necker"></div><p class="hint">En français ou en anglais. Cherche aussi dans les noms d'hôpitaux et d'investigateurs.</p></div>
       <div class="field"><label for="c-loc">Près de <span class="opt">(optionnel)</span></label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="c-loc" type="search" list="cities" placeholder="Ville ou code postal, ex : 69003, Lille, Liège"></div><p class="locnote" id="c-loc-note"></p></div>
     </div>
     <div class="field"><span class="lbl">Statut de recrutement</span><div class="picks" id="c-st"></div></div>
@@ -264,7 +266,8 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)
       <li>PHRC identifiés en croisant les listes officielles des lauréats DGOS (PHRC-N et PHRC-I 2016-2024) par acronyme. Les lauréats récents pas encore enregistrés sont affichés « À venir ».</li>
       <li>Statuts, centres et contacts tels que déclarés par les promoteurs, parfois périmés.</li>
       <li>Thématiques, pathologies et exclusion de l'oncologie attribuées par mots-clés.</li>
-      <li>Cohortes et biobanques hors registres (CODECOH, BBMRI) : à ajouter via le formulaire.</li>
+      <li>Cohortes et biobanques hors registres (CODECOH, BBMRI) et programmes PRME, PREPS, PHRIP : à ajouter via le formulaire.</li>
+      <li>Une étude déclarée dans un registre sous une condition non néphrologique (« sepsis », « spina bifida ») peut échapper au filtrage automatique. Signalez-la.</li>
     </ul>
   </section>
 </div>
@@ -286,10 +289,87 @@ const norm = s => String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowe
 const fmt = n => n.toLocaleString("fr-FR");
 
 DATA.forEach(d => {
-  d._s = norm([d.t, d.ac, d.sp, d.sum, d.fr, d.phrc, d.th.join(" "), d.pa.join(" ")].join(" "));
+  // index plein texte : on y met aussi les centres, les villes et les noms des investigateurs,
+  // parce qu'un utilisateur cherche souvent « Necker », « Rennes » ou le nom d'un collègue.
+  const gens = [];
+  d.ce.forEach(c => { gens.push(c.e || "", c.f || "", c.v || ""); (c.k || []).forEach(k => gens.push(k.n || "")); });
+  (d.cc || []).forEach(k => gens.push(k.n || ""));
+  d._s = norm([d.t, d.ac, d.sp, d.sum, d.fr, d.phrc, d.ph, d.cat, d.fund, d.th.join(" "), d.pa.join(" "), gens.join(" ")].join(" "));
   d._nct = d.id.startsWith("NCT") ? d.id : (d.nct || "");
   d._id = norm([d.id, d._nct, d.ac, ...d.eu].join(" ")).replace(/\s+/g," ");
 });
+
+/* ---------- lexique : le site est en français, les fiches des registres sont en anglais ----------
+   Sans cette traduction, « greffe rénale », « amylose » ou « nutrition » ne ramènent presque rien
+   alors que les études existent. PHRASES est appliqué à la requête entière (expressions), puis MOTS
+   mot à mot ; chaque mot devient une liste de variantes dont une seule suffit. */
+const PHRASES = [
+  ["maladie de berger", "iga nephropathy"], ["maladie renale chronique", "chronic kidney|ckd|mrc"],
+  ["insuffisance renale chronique", "chronic kidney|ckd|mrc"], ["insuffisance renale aigue", "acute kidney|aki"],
+  ["insuffisance renale terminale", "end stage|esrd|eskd|kidney failure"], ["nephropathie diabetique", "diabet"],
+  ["maladie renale diabetique", "diabet"], ["don du vivant", "living donor|donneur vivant"],
+  ["donneur vivant", "living donor|donneur vivant"], ["donneur decede", "deceased donor"],
+  ["fistule arterioveineuse", "arteriovenous|fistula|fistule"], ["abord vasculaire", "vascular access|fistula"],
+  ["activite physique", "exercise|physical activity|activite physique"], ["qualite de vie", "quality of life|qualite de vie"],
+  ["intelligence artificielle", "artificial intelligence|machine learning|deep learning"],
+  ["education therapeutique", "patient education|therapeutic education"],
+  ["pression arterielle", "blood pressure|hypertension"], ["dialyse a domicile", "home dialysis|home haemodialysis|home hemodialysis"],
+  ["syndrome nephrotique", "nephrotic|nephrotique"], ["biopsie renale", "renal biopsy|kidney biopsy|biopsie"],
+  ["troubles minerau", "mineral and bone|ckd-mbd"], ["atteinte renale", "kidney|renal"]
+];
+const MOTS = {
+  greffe:"transplant|graft|greffe", greffes:"transplant|graft", greffon:"graft|transplant|greffon",
+  greffe_renale:"kidney transplant", transplantation:"transplant", transplante:"transplant",
+  rein:"kidney|renal|rein", reins:"kidney|renal", renal:"renal|kidney", renale:"renal|kidney", renaux:"renal|kidney",
+  diabete:"diabet", diabetique:"diabet", diabetiques:"diabet",
+  enfant:"child|pediatric|paediatric|enfant", enfants:"child|pediatric|paediatric",
+  pediatrie:"pediatric|paediatric|child", pediatrique:"pediatric|paediatric|child",
+  amylose:"amyloid|amylose", gammapathie:"gammopathy|monoclonal|mgrs",
+  vascularite:"vasculitis|anca|vascularite", vascularites:"vasculitis|anca",
+  lupique:"lupus", nephrotique:"nephrotic", nephrite:"nephritis|nephrite", nephropathie:"nephropathy|nephropathie",
+  glomerulonephrite:"glomerulonephritis|glomerular", glomerulaire:"glomerular",
+  hypertension:"hypertension", tension:"blood pressure|hypertension",
+  obesite:"obesity|obese|bariatric", surpoids:"overweight|obesity",
+  denutrition:"malnutrition|nutrition|undernutrition", nutrition:"nutrition|diet",
+  microbiote:"microbiot|microbiome", biomarqueur:"biomarker", biomarqueurs:"biomarker",
+  telesurveillance:"telemonitoring|telehealth|telemedicine|remote monitoring|teleconsultation",
+  telemedecine:"telemedicine|telehealth", depistage:"screening|depistage",
+  grossesse:"pregnan|grossesse", nourrisson:"infant|neonat", vaccin:"vaccin|immunization|immunisation",
+  vaccination:"vaccin|immunization", infection:"infection", infections:"infection",
+  anemie:"anemia|anaemia", fer:"iron|ferric|anemia", potassium:"potassium|hyperkalemia|hyperkalaemia",
+  hyperkaliemie:"hyperkal", acidose:"acidosis", phosphore:"phosph", calcium:"calcium|mineral",
+  parathyroide:"parathyroid", osseux:"bone|mineral", vitamine:"vitamin",
+  proteinurie:"proteinuri|albuminuri", albuminurie:"albuminuri|proteinuri", hematurie:"hematuri|haematuri",
+  genetique:"genetic|hereditary|genomic", genetiques:"genetic|hereditary", mutation:"mutation|variant",
+  polykystose:"polycystic|adpkd|polykystose", lithiase:"lithiasis|stone|lithiase|urolith",
+  calcul:"stone|lithiasis|calculus", calculs:"stone|lithiasis",
+  dialyse:"dialysis|dialyse", hemodialyse:"hemodialysis|haemodialysis|hemodialyse",
+  peritoneale:"peritoneal|peritoneale", suppleance:"renal replacement|dialysis",
+  reanimation:"intensive care|critically ill|icu|reanimation", sepsis:"sepsis|septic",
+  immunosuppression:"immunosuppress", immunosuppresseur:"immunosuppress|tacrolimus|belatacept",
+  corticoides:"steroid|corticosteroid|prednis", corticoide:"steroid|corticosteroid|prednis",
+  rejet:"rejection|rejet", survie:"survival|survie", mortalite:"mortality|survival",
+  cout:"cost|economic|medico-economic", medicoeconomique:"cost|economic",
+  isglt2:"sglt2|gliflozin|dapagliflozin|empagliflozin", sglt2:"sglt2|gliflozin",
+  gliflozine:"sglt2|gliflozin|dapagliflozin|empagliflozin", gliflozines:"sglt2|gliflozin",
+  complement:"complement|c3|c5|eculizumab|ravulizumab|iptacopan|avacopan",
+  shu:"hemolytic uremic|haemolytic uraemic|ahus|shu", mat:"thrombotic microangiopathy|microangiopathie|tma",
+  gem:"membranous", hsf:"fsgs|focal segmental", mrc:"chronic kidney|ckd", ira:"acute kidney|aki",
+  irc:"chronic kidney|ckd", dfg:"egfr|gfr|glomerular filtration", pbr:"renal biopsy|kidney biopsy",
+  anticalcineurine:"tacrolimus|cyclosporin|calcineurin", epuration:"dialysis|renal replacement",
+  cohorte:"cohort|registry|registre", registre:"registry|cohort", biobanque:"biobank|biocollection"
+};
+function expand(q){
+  // Les expressions (« insuffisance rénale chronique ») sont traduites d'abord ; dans leurs variantes
+  // les espaces sont protégés par \u0002 pour survivre au découpage en mots.
+  let t = norm(q).trim();
+  for (const [fr, en] of PHRASES) if (t.includes(fr)) t = t.replace(fr, " \u0001" + en.replace(/ /g, "\u0002") + " ");
+  return t.split(/\s+/).filter(Boolean).map(w => w.startsWith("\u0001")
+    ? w.slice(1).split("|").map(x => x.replace(/\u0002/g, " "))
+    : (MOTS[w] ? MOTS[w].split("|").concat(w) : [w]));
+}
+const hitAll = (d, ws) => ws.every(v => v.some(x => d._s.includes(x)));
+const hitAny = (d, ws) => ws.some(v => v.some(x => d._s.includes(x)));
 
 /* ---------- géolocalisation sans service externe : villes et départements tirés des centres ---------- */
 const cityPts = {}, zipPts = {};
@@ -368,13 +448,30 @@ let current = [], shown = PAGE, ctx = {};
 function setNote(el, loc){ el.className = "locnote" + (loc ? (loc.err ? " bad" : " ok") : ""); el.textContent = !loc ? "" : loc.err ? "Lieu non reconnu. Essayez une grande ville ou un code postal." : `Tri par distance depuis : ${loc.label}`; }
 
 function search(){
-  ctx = {mode};
+  ctx = {mode, relax: ""};
   if (mode === "crit") {
-    const th = $("c-th").value, pa = $("c-pa").value, q = norm($("c-q").value).split(/\s+/).filter(Boolean);
+    const th = $("c-th").value, pa = $("c-pa").value, ws = expand($("c-q").value);
     const st = checkedVals("cst"), cat = checkedVals("ccat"), fund = checkedVals("cfund"), ped = $("c-ped").checked;
     const loc = locate($("c-loc").value); setNote($("c-loc-note"), loc); ctx.loc = loc && !loc.err ? loc : null;
-    return DATA.filter(d => (!th || d.th.includes(th)) && (!pa || d.pa.includes(pa)) && q.every(w => d._s.includes(w)) &&
-      (!st.length || st.includes(d.st)) && (!cat.length || cat.includes(d.cat)) && (!fund.length || fund.includes(d.fund)) && (!ped || d.ped));
+    ctx.q = $("c-q").value.trim();
+    const base = d => (!cat.length || cat.includes(d.cat)) && (!fund.length || fund.includes(d.fund)) && (!ped || d.ped);
+    const topic = d => (!th || d.th.includes(th)) && (!pa || d.pa.includes(pa));
+    // Jamais de page vide quand des études existent : on relâche les critères un par un,
+    // du plus accessoire au plus central, et on dit lequel a été relâché.
+    const steps = [
+      [d => base(d) && topic(d) && hitAll(d, ws) && (!st.length || st.includes(d.st)), ""],
+      [d => base(d) && topic(d) && hitAll(d, ws), st.length ? "tous les statuts de recrutement, pas seulement ceux cochés" : ""],
+      [d => base(d) && topic(d) && hitAny(d, ws), ws.length > 1 ? "au moins un des mots-clés, pas tous" : ""],
+      [d => base(d) && hitAny(d, ws), (th || pa) ? "mots-clés seuls, sans la thématique choisie" : ""],
+      [d => topic(d) && hitAll(d, ws), (cat.length || fund.length || ped) ? "sans le type d'étude ni le financement" : ""],
+    ];
+    for (let i = 0; i < steps.length; i++) {
+      const [f, label] = steps[i];
+      if (i && !label) continue;
+      const out = DATA.filter(f);
+      if (out.length) { ctx.relax = i ? label : ""; return out; }
+    }
+    return [];
   }
   if (mode === "id") {
     const q = norm($("i-q").value).trim();
@@ -426,7 +523,7 @@ function card(d){
     <div class="top"><span class="pill s-${d.st.replace(/\s/g,"")}">${esc(d.st)}</span><span class="tag">${esc(d.cat)}</span><span class="tag">${esc(d.fund)}</span>${d.phrc?`<span class="tag phrc">${esc(d.phrc)}</span>`:""}${d.ph?`<span class="tag">${esc(d.ph)}</span>`:""}${d.ped?`<span class="tag">Pédiatrie</span>`:""}</div>
     <h3>${d.ac?`<span class="ac">${esc(d.ac)}</span>`:""}${esc(d.t)}</h3>
     <div class="meta"><span><b>${esc(d.th.join(" · "))}</b>${d.pa.length?` › ${esc(d.pa.join(", "))}`:""}</span><span>Promoteur : <b>${esc(d.sp)}</b></span>${d.n?`<span>Effectif prévu : <b>${fmt(d.n)}</b></span>`:""}</div>
-    <div class="ids">${d._nct?`<a href="https://clinicaltrials.gov/study/${esc(d._nct)}" target="_blank" rel="noopener">${esc(d._nct)} ↗</a>`:""}${d.eu.map(e=>/^\d{4}-\d{6}-\d{2}-\d{2}$/.test(e)?`<a href="https://euclinicaltrials.eu/search-for-clinical-trials/?lang=fr&EUCT=${esc(e)}" target="_blank" rel="noopener">EU CT ${esc(e)} ↗</a>`:`<span>EudraCT ${esc(e)}</span>`).join("")}${(d.loc||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">Fiche ${esc(l.src)} ↗</a>`).join("")}<span class="src">Source : ${esc([d.src, ...(d.loc||[]).map(l=>l.src)].filter((x,i,a)=>a.indexOf(x)===i).join(" + "))}</span><button type="button" class="link small" data-report="${esc([d.ac, d._nct || d.eu[0]].filter(Boolean).join(" — ") || d.t.slice(0,60))}">Signaler une correction</button></div>
+    <div class="ids">${d._nct?`<a href="https://clinicaltrials.gov/study/${esc(d._nct)}" target="_blank" rel="noopener">${esc(d._nct)} ↗</a>`:""}${d.eu.map(e=>/^\d{4}-\d{6}-\d{2}-\d{2}$/.test(e)?`<a href="https://euclinicaltrials.eu/search-for-clinical-trials/?lang=fr&EUCT=${esc(e)}" target="_blank" rel="noopener">EU CT ${esc(e)} ↗</a>`:`<span>EudraCT ${esc(e)}</span>`).join("")}${(d.loc||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">Fiche ${esc(l.src)} ↗</a>`).join("")}<span class="src">Source : ${esc([d.src, ...(d.loc||[]).map(l=>l.src)].filter((x,i,a)=>a.indexOf(x)===i).join(" + "))}</span><button type="button" class="link" data-copy="${esc(location.origin + location.pathname)}#${esc(d._nct || d.eu[0] || "")}" title="Copier un lien direct vers cette étude">Copier le lien</button><button type="button" class="link small" data-report="${esc([d.ac, d._nct || d.eu[0]].filter(Boolean).join(" — ") || d.t.slice(0,60))}">Signaler une correction</button></div>
     ${d.st==="À confirmer"?`<p class="stale">Fiche du registre non mise à jour${d.upd?` depuis ${esc(frDate(d.upd))}`:""} : l'étude est peut-être encore en cours. Statut à confirmer auprès de l'investigateur.</p>`:""}
     ${d.fr?`<p class="fr">${esc(d.fr)}</p>`:""}
     ${focus}
@@ -438,16 +535,71 @@ function card(d){
   </li>`;
 }
 
+function emptyHtml(){
+  // Un utilisateur qui tombe sur une page vide ne revient pas : on explique, on propose une sortie,
+  // et on lui ouvre le formulaire de signalement prérempli avec ce qu'il cherchait.
+  const q = mode === "crit" ? $("c-q").value.trim() : mode === "id" ? $("i-q").value.trim() : $("k-q").value.trim();
+  if (!q && mode !== "crit") return `<li class="empty">${mode === "id"
+    ? "Saisissez un acronyme (HYPERSHU), un numéro NCT ou un numéro européen."
+    : "Saisissez le nom d'un hôpital ou d'une ville, par exemple « CHU de Nantes » ou « Liège »."}</li>`;
+  const sug = mode === "ctr" ? Object.keys(facCount).filter(e => norm(e).includes(norm(q).slice(0, 4))).slice(0, 6) : [];
+  return `<li class="empty"><p><b>Aucune étude ne correspond${q ? ` à « ${esc(q)} »` : ""}.</b></p>
+    ${sug.length ? `<p>Établissements approchants : ${sug.map(e => `<button type="button" class="link" data-fac="${esc(e)}">${esc(e)}</button>`).join(" · ")}</p>` : ""}
+    <p>L'outil ne contient pas encore tout : certaines études académiques ne sont déclarées dans aucun registre public.
+    Si vous savez qu'une étude existe, signalez-la — elle sera ajoutée après relecture.</p>
+    <p><button type="button" class="more inline" data-miss="${esc(q)}">Signaler une étude manquante</button></p></li>`;
+}
 function render(){
   const n = current.length;
   $("r-count").textContent = mode === "id" && !$("i-q").value.trim() ? "Saisissez un acronyme ou un numéro" :
     mode === "ctr" && !$("k-q").value.trim() ? "Saisissez un centre ou une ville" : `${fmt(n)} étude${n>1?"s":""}`;
   $("r-sort").textContent = !n ? "" : ctx.loc ? "Triées par distance du centre le plus proche" : "Recrutement ouvert d'abord, puis par acronyme";
-  $("r-list").innerHTML = n ? current.slice(0, shown).map(card).join("") :
-    (mode === "crit" ? `<li class="empty">Aucune étude ne correspond. Élargissez le statut de recrutement ou retirez un critère.</li>` : "");
+  const relax = n && ctx.relax ? `<li class="relax"><b>Aucune étude ne correspond exactement.</b> Voici les plus proches : recherche élargie à ${esc(ctx.relax)}. <button type="button" class="link" data-miss="${esc(ctx.q || "")}">Signaler l'étude manquante</button></li>` : "";
+  $("r-list").innerHTML = n ? relax + current.slice(0, shown).map(card).join("") : emptyHtml();
   $("r-more").hidden = n <= shown; $("r-more").textContent = `Afficher plus (${fmt(n - shown)} restantes)`;
 }
-function run(scroll){ current = rank(search()); shown = PAGE; render(); if (scroll) $("results").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+function run(scroll){ current = rank(search()); shown = PAGE; render(); saveHash();
+  if (scroll) $("results").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
+
+/* ---------- état dans l'adresse : une recherche et une étude doivent pouvoir s'envoyer par mail ---------- */
+const HFIELDS = {crit: ["c-th","c-pa","c-q","c-loc"], id: ["i-q","i-loc"], ctr: ["k-q","k-th","k-pa"]};
+let restoring = false;
+function saveHash(){
+  if (restoring) return;
+  const p = new URLSearchParams();
+  p.set("v", mode);
+  HFIELDS[mode].forEach(id => { const v = $(id).value.trim(); if (v) p.set(id.slice(2), v); });
+  if (mode === "crit") {
+    const st = checkedVals("cst"), cat = checkedVals("ccat"), fund = checkedVals("cfund");
+    if (st.length) p.set("st", st.join("|"));
+    if (cat.length) p.set("cat", cat.join("|"));
+    if (fund.length) p.set("fund", fund.join("|"));
+    if ($("c-ped").checked) p.set("ped", "1");
+  } else if (mode === "ctr") {
+    const st = checkedVals("kst"); if (st.length) p.set("st", st.join("|"));
+  }
+  history.replaceState(null, "", "#" + p.toString());
+}
+function loadHash(){
+  const h = location.hash.slice(1); if (!h) return false;
+  const p = new URLSearchParams(h);
+  // lien court vers une étude : #NCT05726916 ou #id=NCT05726916
+  const direct = /^(NCT\d+|\d{4}-\d{6}-\d{2}(-\d{2})?)$/.test(h) ? h : p.get("id-q") || "";
+  const m = p.get("v") || (direct ? "id" : "");
+  if (!m || !HFIELDS[m]) return false;
+  restoring = true;
+  const tab = $("tab-" + m); if (tab) tab.click();
+  if (direct) $("i-q").value = direct;
+  HFIELDS[m].forEach(id => { const v = p.get(id.slice(2)); if (v != null) $(id).value = v; });
+  if (m === "crit") { $("c-th").dispatchEvent(new Event("change")); HFIELDS.crit.forEach(id => { const v = p.get(id.slice(2)); if (v != null) $(id).value = v; }); }
+  const setPicks = (name, v) => { const want = (v || "").split("|").filter(Boolean);
+    document.querySelectorAll(`input[name="${name}"]`).forEach(i => i.checked = want.includes(i.value)); };
+  if (m === "crit") { if (p.has("st")) setPicks("cst", p.get("st")); if (p.has("cat")) setPicks("ccat", p.get("cat"));
+    if (p.has("fund")) setPicks("cfund", p.get("fund")); $("c-ped").checked = p.get("ped") === "1"; }
+  if (m === "ctr" && p.has("st")) setPicks("kst", p.get("st"));
+  restoring = false;
+  return true;
+}
 Object.values(TABS).forEach(id => $(id).addEventListener("submit", e => { e.preventDefault(); run(true); }));
 $("p-crit").addEventListener("change", () => run(false));
 $("c-q").addEventListener("input", () => run(false));
@@ -462,7 +614,9 @@ document.addEventListener("click", e => {
   try { navigator.clipboard.writeText(b.dataset.copy).then(done, () => selectText(b)); } catch { selectText(b); }
 });
 function selectText(b){ const s = b.previousElementSibling; const r = document.createRange(); r.selectNodeContents(s); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+loadHash();
 run(false);
+addEventListener("hashchange", () => { if (loadHash()) run(false); });
 
 /* ---------- formulaire de signalement : envoyé au formulaire Google de la commission (réponses dans un Google Sheet, relues avant intégration) ---------- */
 const TO = "idris.boudhabhay@aphp.fr";
@@ -508,6 +662,16 @@ $("rep-form").addEventListener("submit", async e => {
 $("rep-copy").onclick = e => copyText($("rep-text").textContent, e.currentTarget);
 $("rep-copyaddr").onclick = e => copyText(TO, e.currentTarget);
 document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fac]");
+  if (f) { $("k-q").value = f.dataset.fac; run(true); return; }
+  const m = e.target.closest("[data-miss]");
+  if (m) {
+    $("r-type").value = "Ajouter une étude";
+    $("r-msg").value = m.dataset.miss ? `Recherche « ${m.dataset.miss} » : aucune étude trouvée. Étude à ajouter : ` : "";
+    $("signaler").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});
+    setTimeout(() => $("r-name").focus({preventScroll: true}), 400);
+    return;
+  }
   const b = e.target.closest("[data-report]"); if (!b) return;
   $("r-study").value = b.dataset.report; $("r-type").value = "Mettre à jour le statut de recrutement"; $("rep-more").open = true;
   $("signaler").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"});

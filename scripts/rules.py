@@ -8,6 +8,19 @@ ONCO_T = re.compile(r"cancer|carcinom|tumou?r|tumeur|neoplasm|néoplas|metasta|m
                     r"\bm?crpc\b|\bp?rcc\b|urothel|urothél", re.I)
 ONCO_KEEP = re.compile(r"nephrotox|néphrotox|acute kidney|\baki\b|insuffisance rénale aigu|dialys|renal biopsy|biopsie rénale|nephrit|néphrit|"
                        r"glomerul|glomérul|onco-?neph|renal failure|kidney failure|renal impairment|insuffisance rénale|tumou?r lysis|lyse tumorale|cast nephropathy|microangiopath|transplant|greff|hyperkal", re.I)
+# Filtre de rattrapage : balayage large de toutes les études FR/BE (harvest.py, 2e passe).
+# Volontairement STRICT (pas de « hypertension », « vasculitis », « transplant » seuls, et surtout
+# pas « renal » nu qui attrape « adRENAL ») : il ne sert qu'à récupérer ce que la requête par
+# condition de ClinicalTrials.gov a manqué, sans faire entrer l'endocrinologie ni l'urologie générale.
+STRICT = re.compile(
+    r"(?<!ad)(?<!infra)(?<!supra)(?<!juxta)(?<!peri)renal|kidney|(?<!epi)nephr(?!ectom)|glomerul|(?<!micro)dialys|ur[ae]emi|\bckd\b|\baki\b|\besrd\b|\beskd\b|"
+    r"alport|fabry|cystinos|cystinuria|\bfsgs\b|hyperoxalur|oxalate|urolith|nephrolith|kidney stone|lithiase urinaire|"
+    r"\bahus\b|h[ae]molytic ur[ae]mic|proteinuri|albuminuri|prot[ée]inurie|tubulopath|gitelman|bartter|"
+    r"podocyt|minimal change|iga nephropathy|lupus nephritis|membranous nephropathy|anca.{0,20}vasculitis|"
+    r"h[ae]modiafiltration|renal replacement|hepatorenal|adpkd|arpkd|polycystic kidney|polykystose|"
+    r"greffe r[ée]nale|transplantation r[ée]nale|insuffisance r[ée]nale|maladie r[ée]nale|n[ée]phropathie|n[ée]phrite",
+    re.I)
+
 def onco_study(*texts):
     t = " | ".join(x for x in texts if x)
     return bool(ONCO_T.search(t)) and not ONCO_KEEP.search(t)
