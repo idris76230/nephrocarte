@@ -103,6 +103,10 @@ details summary{cursor:pointer;color:var(--link);font-weight:600;font-size:14px;
 .ct{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:center;font-size:13.5px}
 .ct .role{color:var(--muted)}
 .stale{margin:8px 0 0;font-size:.85rem;color:var(--warn)}
+.crit{background:var(--accent-soft);border-radius:6px;padding:9px 12px;font-size:13.5px}
+.crit.none{background:var(--field);color:var(--muted);font-style:italic}
+.crit .ko{color:var(--warn);font-weight:600}
+.crit details{border:0;padding-top:4px}.crit summary{font-size:13px}
 .ct .mail,.ct .tel{font-family:var(--f-mono);font-size:12.5px;user-select:all;word-break:break-all}
 .copy{font:600 12px var(--f-body);color:var(--link);background:none;border:1px solid var(--line);border-radius:5px;padding:2px 7px;cursor:pointer}
 .nocontact{color:var(--muted);font-size:13px;font-style:italic}
@@ -156,6 +160,7 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)
 <div class="tabs" role="tablist" aria-label="Mode de recherche">
   <button class="tab" role="tab" id="tab-crit" aria-controls="p-crit" aria-selected="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Recherche <span class="long">par critères</span></button>
   <button class="tab" role="tab" id="tab-id" aria-controls="p-id" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="5" width="12" height="16" rx="1.5"/><path d="M9 3h6v3H9zM12 10v6M9 13h6"/></svg>Acronyme<span class="long">, NCT ou EudraCT</span></button>
+  <button class="tab" role="tab" id="tab-pat" aria-controls="p-pat" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8M9 4v3a5 5 0 0 1-5 5 4 4 0 0 0 4 4h8a4 4 0 0 0 4-4 5 5 0 0 1-5-5V4"/></svg>Pour un <span class="long">patient</span></button>
   <button class="tab" role="tab" id="tab-ctr" aria-controls="p-ctr" aria-selected="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="1.5"/><path d="M12 7v5M9.5 9.5h5M10 21v-4h4v4"/></svg><span class="long">Recherche par </span>centre</button>
 </div>
 
@@ -186,7 +191,26 @@ textarea:focus{outline:none;border-color:var(--accent);background:var(--surface)
     <div class="actions"><button type="button" class="link" data-reset="id">Effacer</button><button class="go" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher</button></div>
   </form>
 
-  <!-- 3. centre -->
+  <!-- 3. profil patient : maladie + DFG + protéinurie -->
+  <form class="card" id="p-pat" role="tabpanel" aria-labelledby="tab-pat" hidden>
+    <p class="hint">Les chiffres saisis ne quittent pas votre navigateur : aucun envoi, aucun enregistrement.
+    Les seuils sont extraits automatiquement du texte anglais des critères d'inclusion : ils servent à écarter
+    les études manifestement hors de portée, jamais à conclure qu'un patient est éligible. Vérifiez toujours la fiche.</p>
+    <div class="row">
+      <div class="field"><label for="x-pa">Maladie rénale</label><select id="x-pa"></select></div>
+      <div class="field"><label for="x-g">DFG estimé <span class="opt">(mL/min/1,73 m²)</span></label><input id="x-g" type="number" min="1" max="200" step="1" placeholder="Ex : 45"></div>
+    </div>
+    <div class="row">
+      <div class="field"><label for="x-p">Protéinurie <span class="opt">(optionnel)</span></label>
+        <div class="row" style="gap:8px"><input id="x-p" type="number" min="0" step="0.01" placeholder="Ex : 1.2"><select id="x-pu"><option value="1">g/g de créatinine</option><option value="1">g/24 h</option><option value="0.001">mg/g</option><option value="0.00884">mg/mmol</option></select></div></div>
+      <div class="field"><label for="x-age">Âge <span class="opt">(optionnel)</span></label><input id="x-age" type="number" min="0" max="110" step="1" placeholder="Ex : 52"></div>
+    </div>
+    <div class="field"><span class="lbl">Statut de recrutement</span><div class="picks" id="x-st"></div></div>
+    <div class="field"><label for="x-loc">Près de <span class="opt">(optionnel)</span></label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><input id="x-loc" type="search" list="cities" placeholder="Ville ou code postal"></div><p class="locnote" id="x-loc-note"></p></div>
+    <div class="actions"><button type="button" class="link" data-reset="pat">Effacer</button><button class="go" type="submit"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>Rechercher</button></div>
+  </form>
+
+  <!-- 4. centre -->
   <form class="card" id="p-ctr" role="tabpanel" aria-labelledby="tab-ctr" hidden>
     <div class="field"><label for="k-q">Centre</label><div class="input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="k-q" type="search" list="facilities" placeholder="Ex : Hôpital Necker, CHU de Toulouse, UZ Leuven, Bordeaux"></div><p class="hint">Nom de l'hôpital ou ville. Les libellés déclarés par les promoteurs sont regroupés par établissement.</p></div>
     <div class="row">
@@ -414,6 +438,12 @@ function themeSelect(sel, paSel, hint){
 }
 themeSelect($("c-th"), $("c-pa"), $("c-pa-hint"));
 themeSelect($("k-th"), $("k-pa"), $("k-pa-hint"));
+(function patho(){
+  const opts = t => Object.entries(PATHO_BY_TH[t] || {}).sort((a,b)=>a[0].localeCompare(b[0],"fr"))
+    .map(([p,n]) => `<option value="${esc(p)}">${esc(p)} (${n})</option>`).join("");
+  $("x-pa").innerHTML = `<option value="">Toutes les maladies</option>` +
+    THEMES.filter(x => PATHO_BY_TH[x]).map(x => `<optgroup label="${esc(x)}">${opts(x)}</optgroup>`).join("");
+})();
 
 function picks(el, name, vals, checked, counter){
   el.innerHTML = vals.map(v => `<label class="pick"><input type="checkbox" name="${name}" value="${esc(v)}" ${checked.includes(v)?"checked":""}><span>${esc(v)}${counter?` <span class="c">${counter(v)}</span>`:""}</span></label>`).join("");
@@ -422,6 +452,7 @@ const cnt = (k, v) => fmt(DATA.filter(d => d[k] === v).length);
 picks($("c-st"), "cst", ST, ["Ouvert","À venir","À confirmer"], v => cnt("st", v));
 picks($("c-cat"), "ccat", CATS, [], v => cnt("cat", v));
 picks($("c-fund"), "cfund", FUNDS, [], v => cnt("fund", v));
+picks($("x-st"), "xst", ST, ["Ouvert","À venir"], v => cnt("st", v));
 picks($("k-st"), "kst", SITE_ST, ["Ouvert","À venir","Sur invitation","À confirmer"]);
 const checkedVals = name => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map(i => i.value);
 
@@ -434,7 +465,7 @@ $("kpis").innerHTML = [[DATA.length,"études"],[kp.length,"en recrutement"],[new
   .map(([n,l])=>`<span><b>${fmt(n)}</b>${l}</span>`).join("");
 
 /* ---------- onglets ---------- */
-const TABS = {crit:"p-crit", id:"p-id", ctr:"p-ctr"};
+const TABS = {crit:"p-crit", id:"p-id", pat:"p-pat", ctr:"p-ctr"};
 let mode = "crit";
 document.querySelectorAll(".tab").forEach(t => t.onclick = () => {
   mode = t.id.slice(4);
@@ -473,6 +504,16 @@ function search(){
     }
     return [];
   }
+  if (mode === "pat") {
+    const pa = $("x-pa").value, st = checkedVals("xst"), v = patVals();
+    const loc = locate($("x-loc").value); setNote($("x-loc-note"), loc); ctx.loc = loc && !loc.err ? loc : null;
+    ctx.pat = v; ctx.q = pa;
+    const pool = DATA.filter(d => (!pa || d.pa.includes(pa)) && (!st.length || st.includes(d.st)));
+    pool.forEach(d => { d._fail = patFail(d, v); });
+    const ok = pool.filter(d => !d._fail.length), ko = pool.filter(d => d._fail.length);
+    ctx.excl = ko.length;
+    return showExcl ? pool : ok;
+  }
   if (mode === "id") {
     const q = norm($("i-q").value).trim();
     const loc = locate($("i-loc").value); setNote($("i-loc-note"), loc); ctx.loc = loc && !loc.err ? loc : null;
@@ -488,8 +529,47 @@ function search(){
   return DATA.filter(d => (!th || d.th.includes(th)) && (!pa || d.pa.includes(pa)) && d.ce.some(c => match(c) && (!st.length || st.includes(c.s))));
 }
 
+/* ---------- mode « pour un patient » ----------
+   On n'affirme jamais qu'un patient est éligible : on écarte seulement les études dont un seuil
+   chiffré est explicitement hors d'atteinte, et on montre le critère tel qu'il est écrit. */
+let showExcl = false;
+function patVals(){
+  const nb = id => { const v = parseFloat(String($(id).value).replace(",", ".")); return isFinite(v) ? v : null; };
+  const p = nb("x-p"), u = parseFloat($("x-pu").value) || 1;
+  return {g: nb("x-g"), p: p == null ? null : p * u, age: nb("x-age")};
+}
+function patFail(d, v){
+  const e = d.el || {}, r = [];
+  if (v.g != null) {
+    if (e.gmin != null && v.g < e.gmin) r.push(`DFG ≥ ${fmtn(e.gmin)} exigé`);
+    if (e.gmax != null && v.g > e.gmax) r.push(`DFG ≤ ${fmtn(e.gmax)} exigé`);
+  }
+  if (v.p != null && e.pmin != null && v.p < e.pmin) r.push(`protéinurie ≥ ${fmtn(e.pmin)} g/g exigée`);
+  if (v.age != null) {
+    if (e.amin != null && v.age < e.amin) r.push(`âge ≥ ${fmtn(e.amin)} ans`);
+    if (e.amax != null && v.age > e.amax) r.push(`âge ≤ ${fmtn(e.amax)} ans`);
+  }
+  return r;
+}
+const hasCrit = d => { const e = d.el || {}; return e.gmin != null || e.gmax != null || e.pmin != null; };
+const fmtn = n => Number(n).toLocaleString("fr-FR", {maximumFractionDigits: 2});
+function critLine(d){
+  const e = d.el || {}, b = [];
+  if (e.gmin != null && e.gmax != null) b.push(`DFG ${fmtn(e.gmin)}–${fmtn(e.gmax)} mL/min`);
+  else if (e.gmin != null) b.push(`DFG ≥ ${fmtn(e.gmin)} mL/min`);
+  else if (e.gmax != null) b.push(`DFG ≤ ${fmtn(e.gmax)} mL/min`);
+  if (e.pmin != null) b.push(`protéinurie ≥ ${fmtn(e.pmin)} g/g`);
+  if (e.amin != null || e.amax != null) b.push(`âge ${e.amin != null ? "≥ " + fmtn(e.amin) : ""}${e.amin != null && e.amax != null ? " et " : ""}${e.amax != null ? "≤ " + fmtn(e.amax) : ""} ans`);
+  if (!b.length) return `<div class="crit none">Aucun seuil chiffré repéré dans les critères d'inclusion — à lire sur la fiche.</div>`;
+  return `<div class="crit"><b>Critères déclarés :</b> ${esc(b.join(" · "))}${d._fail && d._fail.length ? ` <span class="ko">(ne correspond pas : ${esc(d._fail.join(", "))})</span>` : ""}
+    ${d.el && d.el.q ? `<details><summary>Texte d'origine</summary><p class="summ">${esc(d.el.q)}</p></details>` : ""}</div>`;
+}
+
 function rank(list){
   const order = d => ST.indexOf(d.st);
+  if (ctx.mode === "pat") return list.sort((a,b) =>
+    (a._fail.length ? 2 : hasCrit(a) ? 0 : 1) - (b._fail.length ? 2 : hasCrit(b) ? 0 : 1) || order(a) - order(b)
+    || (a.ac || a.t).localeCompare(b.ac || b.t, "fr"));
   if (ctx.loc) {
     list.forEach(d => { d._near = null; d.ce.forEach(c => { if (c.la == null) return; const k = km(ctx.loc, c); if (!d._near || k < d._near.k) d._near = {c, k}; }); });
     return list.sort((a,b) => (a._near ? a._near.k : 1e9) - (b._near ? b._near.k : 1e9) || order(a) - order(b));
@@ -525,6 +605,7 @@ function card(d){
     <div class="meta"><span><b>${esc(d.th.join(" · "))}</b>${d.pa.length?` › ${esc(d.pa.join(", "))}`:""}</span><span>Promoteur : <b>${esc(d.sp)}</b></span>${d.n?`<span>Effectif prévu : <b>${fmt(d.n)}</b></span>`:""}</div>
     <div class="ids">${d._nct?`<a href="https://clinicaltrials.gov/study/${esc(d._nct)}" target="_blank" rel="noopener">${esc(d._nct)} ↗</a>`:""}${d.eu.map(e=>/^\d{4}-\d{6}-\d{2}-\d{2}$/.test(e)?`<a href="https://euclinicaltrials.eu/search-for-clinical-trials/?lang=fr&EUCT=${esc(e)}" target="_blank" rel="noopener">EU CT ${esc(e)} ↗</a>`:`<span>EudraCT ${esc(e)}</span>`).join("")}${(d.loc||[]).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">Fiche ${esc(l.src)} ↗</a>`).join("")}<span class="src">Source : ${esc([d.src, ...(d.loc||[]).map(l=>l.src)].filter((x,i,a)=>a.indexOf(x)===i).join(" + "))}</span><button type="button" class="link" data-copy="${esc(location.origin + location.pathname)}#${esc(d._nct || d.eu[0] || "")}" title="Copier un lien direct vers cette étude">Copier le lien</button><button type="button" class="link small" data-report="${esc([d.ac, d._nct || d.eu[0]].filter(Boolean).join(" — ") || d.t.slice(0,60))}">Signaler une correction</button></div>
     ${d.st==="À confirmer"?`<p class="stale">Fiche du registre non mise à jour${d.upd?` depuis ${esc(frDate(d.upd))}`:""} : l'étude est peut-être encore en cours. Statut à confirmer auprès de l'investigateur.</p>`:""}
+    ${ctx.mode === "pat" ? critLine(d) : ""}
     ${d.fr?`<p class="fr">${esc(d.fr)}</p>`:""}
     ${focus}
     <details><summary>${where} et contacts</summary>
@@ -538,7 +619,8 @@ function card(d){
 function emptyHtml(){
   // Un utilisateur qui tombe sur une page vide ne revient pas : on explique, on propose une sortie,
   // et on lui ouvre le formulaire de signalement prérempli avec ce qu'il cherchait.
-  const q = mode === "crit" ? $("c-q").value.trim() : mode === "id" ? $("i-q").value.trim() : $("k-q").value.trim();
+  const q = mode === "crit" ? $("c-q").value.trim() : mode === "id" ? $("i-q").value.trim()
+    : mode === "pat" ? $("x-pa").value : $("k-q").value.trim();
   if (!q && mode !== "crit") return `<li class="empty">${mode === "id"
     ? "Saisissez un acronyme (HYPERSHU), un numéro NCT ou un numéro européen."
     : "Saisissez le nom d'un hôpital ou d'une ville, par exemple « CHU de Nantes » ou « Liège »."}</li>`;
@@ -553,16 +635,19 @@ function render(){
   const n = current.length;
   $("r-count").textContent = mode === "id" && !$("i-q").value.trim() ? "Saisissez un acronyme ou un numéro" :
     mode === "ctr" && !$("k-q").value.trim() ? "Saisissez un centre ou une ville" : `${fmt(n)} étude${n>1?"s":""}`;
-  $("r-sort").textContent = !n ? "" : ctx.loc ? "Triées par distance du centre le plus proche" : "Recrutement ouvert d'abord, puis par acronyme";
+  $("r-sort").textContent = !n ? "" : ctx.loc ? "Triées par distance du centre le plus proche"
+    : mode === "pat" ? "Études dont les seuils sont connus et compatibles d'abord, puis celles sans seuil repérable"
+    : "Recrutement ouvert d'abord, puis par acronyme";
+  const excl = mode === "pat" && ctx.excl ? `<li class="relax"><b>${fmt(ctx.excl)} étude${ctx.excl>1?"s":""} écartée${ctx.excl>1?"s":""}</b> : un seuil chiffré de DFG, de protéinurie ou d'âge n'est pas atteint. Les seuils sont extraits automatiquement : vérifiez avant de renoncer à une étude. <button type="button" class="link" data-excl="1">${showExcl ? "Les masquer" : "Les afficher avec le motif"}</button></li>` : "";
   const relax = n && ctx.relax ? `<li class="relax"><b>Aucune étude ne correspond exactement.</b> Voici les plus proches : recherche élargie à ${esc(ctx.relax)}. <button type="button" class="link" data-miss="${esc(ctx.q || "")}">Signaler l'étude manquante</button></li>` : "";
-  $("r-list").innerHTML = n ? relax + current.slice(0, shown).map(card).join("") : emptyHtml();
+  $("r-list").innerHTML = n ? excl + relax + current.slice(0, shown).map(card).join("") : emptyHtml();
   $("r-more").hidden = n <= shown; $("r-more").textContent = `Afficher plus (${fmt(n - shown)} restantes)`;
 }
-function run(scroll){ current = rank(search()); shown = PAGE; render(); saveHash();
+function run(scroll){ if (mode !== "pat") showExcl = false; current = rank(search()); shown = PAGE; render(); saveHash();
   if (scroll) $("results").scrollIntoView({behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth"}); }
 
 /* ---------- état dans l'adresse : une recherche et une étude doivent pouvoir s'envoyer par mail ---------- */
-const HFIELDS = {crit: ["c-th","c-pa","c-q","c-loc"], id: ["i-q","i-loc"], ctr: ["k-q","k-th","k-pa"]};
+const HFIELDS = {crit: ["c-th","c-pa","c-q","c-loc"], id: ["i-q","i-loc"], pat: ["x-pa","x-g","x-p","x-pu","x-age","x-loc"], ctr: ["k-q","k-th","k-pa"]};
 let restoring = false;
 function saveHash(){
   if (restoring) return;
@@ -577,6 +662,8 @@ function saveHash(){
     if ($("c-ped").checked) p.set("ped", "1");
   } else if (mode === "ctr") {
     const st = checkedVals("kst"); if (st.length) p.set("st", st.join("|"));
+  } else if (mode === "pat") {
+    const st = checkedVals("xst"); if (st.length) p.set("st", st.join("|"));
   }
   history.replaceState(null, "", "#" + p.toString());
 }
@@ -597,12 +684,14 @@ function loadHash(){
   if (m === "crit") { if (p.has("st")) setPicks("cst", p.get("st")); if (p.has("cat")) setPicks("ccat", p.get("cat"));
     if (p.has("fund")) setPicks("cfund", p.get("fund")); $("c-ped").checked = p.get("ped") === "1"; }
   if (m === "ctr" && p.has("st")) setPicks("kst", p.get("st"));
+  if (m === "pat" && p.has("st")) setPicks("xst", p.get("st"));
   restoring = false;
   return true;
 }
 Object.values(TABS).forEach(id => $(id).addEventListener("submit", e => { e.preventDefault(); run(true); }));
 $("p-crit").addEventListener("change", () => run(false));
 $("c-q").addEventListener("input", () => run(false));
+$("p-pat").addEventListener("change", () => run(false));
 $("r-more").onclick = () => { shown += PAGE; render(); };
 document.querySelectorAll("[data-reset]").forEach(b => b.onclick = () => {
   const f = b.closest("form"); f.reset(); f.querySelectorAll("select").forEach(s => s.dispatchEvent(new Event("change")));
@@ -664,6 +753,8 @@ $("rep-copyaddr").onclick = e => copyText(TO, e.currentTarget);
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-fac]");
   if (f) { $("k-q").value = f.dataset.fac; run(true); return; }
+  const x = e.target.closest("[data-excl]");
+  if (x) { showExcl = !showExcl; run(false); return; }
   const m = e.target.closest("[data-miss]");
   if (m) {
     $("r-type").value = "Ajouter une étude";

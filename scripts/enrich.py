@@ -12,6 +12,7 @@ rows = json.load(open(sys.argv[2]))
 
 sys.path.insert(0, __import__("os").path.dirname(__file__))
 from rules import PATHO
+import eligibility
 SITE_ST = {"RECRUITING": "Ouvert", "NOT_YET_RECRUITING": "À venir", "ACTIVE_NOT_RECRUITING": "Fermé",
            "ENROLLING_BY_INVITATION": "Sur invitation", "SUSPENDED": "Suspendu"}
 SKIP_SITE = {"WITHDRAWN", "COMPLETED", "TERMINATED"}
@@ -50,6 +51,8 @@ for r in rows:
         for s in sites:
             if s["s"] in ("Ouvert", "À venir", "Sur invitation", "Non précisé"): s["s"] = "À confirmer"
     summ = re.sub(r"\s+", " ", p.get("descriptionModule", {}).get("briefSummary", "")).strip()
+    elig = p.get("eligibilityModule", {})
+    el = eligibility.extract(elig.get("eligibilityCriteria", ""), elig.get("minimumAge", ""), elig.get("maximumAge", ""))
     out.append({
         "id": r["id"], "eu": euct[:1], "ac": r["ac"], "t": r["t"], "st": ST_SHORT[r["st"]],
         "cat": r["cat"], "fund": r["fund"], "th": r["th"], "pa": sorted({n for _, n in patho}),
@@ -57,10 +60,13 @@ for r in rows:
         "sum": (summ[:420] + "…") if len(summ) > 420 else summ,
         "cc": [contact(x) for x in cl.get("centralContacts", [])][:2],
         "upd": r.get("upd", "") if r["st"] == "À confirmer" else "",
+        "el": el,
         "ce": sites,
     })
 json.dump(out, open(sys.argv[3], "w"), ensure_ascii=False, separators=(",", ":"))
 import collections
+print(sum(1 for o in out if o["el"].get("gmin") or o["el"].get("gmax")), "avec seuil de DFG ;",
+      sum(1 for o in out if o["el"].get("pmin")), "avec seuil de protéinurie")
 print(len(out), "études ;", sum(len(o["ce"]) for o in out), "centres actifs ;",
       sum(1 for o in out if o["pa"]), "avec pathologie ;", sum(1 for o in out if o["eu"]), "avec EU CT")
 print(collections.Counter(n for o in out for n in o["pa"]).most_common(40))
