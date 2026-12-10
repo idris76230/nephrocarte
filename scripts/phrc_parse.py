@@ -29,7 +29,7 @@ for f in sorted(glob.glob(os.path.join(sys.argv[1], "*.xlsx"))):
     for role, pat in COLS.items():
         for i, h in enumerate(hk):
             if role in idx or not h: continue
-            if role == "nom" and ("prenom" in h): continue
+            if role == "nom" and ("prenom" in h or "civilite" in h): continue  # PHRC-N 2025 : colonnes Civilité / NOM / PRENOM
             if re.search(pat, h): idx[role] = i
     # 2 colonnes « Porteur de projet » (nom puis prénom) dans beaucoup de fichiers
     porteurs = [i for i, h in enumerate(hk) if h.startswith("porteur de projet")]
@@ -56,7 +56,7 @@ NEPHRO = re.compile(r"\brein|(?<!ad)r[ée]na(l|ux)|néphr|nephr|glomérul|glomer
                     r"microangiopathie thrombotique|hyperkali|insuffisance rénale|maladie rénale|\bMRC\b|\bIRA\b|\bIRC\b|"
                     r"lithiase|polykystose|protéinurie|albuminurie|\bDFG\b|cystinose|hyperoxalurie|syndrome néphrotique|"
                     r"fistule artério|abord vasculaire", re.I)
-NOT = re.compile(r"cancer|carcinome r[ée]nal|tumeurs? (du )?rein|néphrectomie partielle|surrénal", re.I)
+NOT = re.compile(r"cancer|carcinome r[ée]nal|tumeurs? (du )?rein|néphrectomie partielle|surrénal|endoproth[eè]ses? aortiques", re.I)
 neph = [r for r in rows if NEPHRO.search(r["titre"] + " " + r["acro"]) and not NOT.search(r["titre"])]
 json.dump(neph, open(sys.argv[3], "w"), ensure_ascii=False, indent=1)
 import collections

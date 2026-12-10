@@ -60,6 +60,126 @@
   "fichier": "phrc-n24_publication_resultats_selection_xae_20260217.xlsx"
  },
  {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0197",
+  "etab": "CHU HOPITAUX DE BORDEAUX",
+  "porteur": "Alexandre BOYER",
+  "acro": "WESTOP",
+  "titre": "Sevrage précoce ou tardif de l’épuration extra rénale continue chez les patients en insuffisance rénale aiguë septique en réanimation.",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0116",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Khalil CHAÏBI",
+  "acro": "SERPICO",
+  "titre": "Stratégie de poursuite de l’épuration extra rénale en réanimation",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0021",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Caroline CHARLIER",
+  "acro": "ROADMAP",
+  "titre": "Comparaison de deux durées de traitement (7 et 14 jours) pour la prise en charge des pyélonéphrites pendant la grossesse : un essai multicentrique randomisé. Etude ROADMAP (Randomized study on Optimal Antibiotic Duration in Maternal Acute Pyelonephritis)",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0411",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Maxime COUTROT",
+  "acro": "DEXDON study",
+  "titre": "Impact de l’utilisation la Dexmédétomidine chez le donneur en état de mort encéphalique sur l’incidence de la dysfonction primaire du greffon et de la non fonction primaire du greffon après transplantation rénale : une étude nationale, multicentrique, randomisée contrôlée - étude DEXDON",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0059",
+  "etab": "CHU REIMS",
+  "porteur": "Vincent DUPONT",
+  "acro": "GRAFT",
+  "titre": "Comparaison de deux stratégies d'hydratation post transplantation rénale : un essai pragmatique multicentrique contrôlé randomisé en cluster",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0384",
+  "etab": "CHU MONTPELLIER",
+  "porteur": "Marc FILA",
+  "acro": "ZITHROStopSHU",
+  "titre": "Intérêt de l’azithromycine dans la prévention du syndrome hémolytique et urémique à Escherichia coli producteurs de Shiga-toxines : essai randomisé en double aveugle, contrôlé par placebo",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0064",
+  "etab": "CHR LILLE",
+  "porteur": "Bruno GARCIA",
+  "acro": "ANSAKI",
+  "titre": "Impact de l'angiotensine II sur la survenue d'événements rénaux majeurs chez les patients présentant une insuffisance rénale aiguë associée au sepsis : étude multicentrique randomisée contrôlée en double aveugle",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0210",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Matthieu LAFAURIE",
+  "acro": "PIVPAF",
+  "titre": "PIVmécillinam pour le traitement antibiotique de relais des Pyélonéphrites Aiguës de la Femme.",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0235",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Juliette LEON",
+  "acro": "DEPART",
+  "titre": "Désensibilisation anti-HLA par stratégie combinée anti-plasmocytaire et lymphocytaire B avant transplantation rénale",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0142",
+  "etab": "GH PARIS SITE SAINT JOSEPH",
+  "porteur": "Sacha ROZENCWAJG",
+  "acro": "REMPART",
+  "titre": "Impact de la poursuite versus l'arrêt périopératoire des inhibiteurs du cotransporteur sodium-glucose de type 2 sur la survenue d'une insuffisance rénale aiguë chez les patients traités de façon chronique et opérés d'une chirurgie cardiaque sous circulation extracorporelle : un essai contrôlé randomisé pragmatique multicentrique.",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0301",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Joseph TOUMA",
+  "acro": "INTREPIDD",
+  "titre": "Etude INTREPIDD : INTervention pREcoce dans l’artériopathie PérIphérique Distale chez les Patients Dialysés, un essai clinique randomisé multicentrique",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
+  "type": "PHRC-N",
+  "annee": "2025",
+  "num": "PHRC-25-0045",
+  "etab": "ASSISTANCE PUBLIQUE-HOPITAUX DE PARIS",
+  "porteur": "Jérôme TOURRET ARNAUD",
+  "acro": "TemoGraft",
+  "titre": "Comparaison de la témocilline au céfotaxime comme traitement empirique de première intention le plus adapté des pyélonéphrites aiguës du greffon de l’adulte : essai clinique multicentrique national randomisé en ouvert",
+  "fichier": "phrc25_resultats_selection_v0-1_ri1.xlsx"
+ },
+ {
   "type": "PHRC-I",
   "annee": "2020",
   "num": "PHRCI-20-048",
